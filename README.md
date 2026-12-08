@@ -1,6 +1,8 @@
 # Kendin Yap
 
-ESP32 ve Arduino projelerini fikirden çalışan devreye adım adım kuran yerel web sitesi. Ücretsiz; hesap yok.
+ESP32 ve Arduino projelerini fikirden çalışan devreye adım adım kuran web sitesi. Ücretsiz; hesap yok.
+
+**Canlı demo:** https://rose-omer.github.io/kendin-yap/
 
 ![Ana sayfa: canlı demo ve 6 adım](docs/ekran/1-ana-sayfa.png)
 
@@ -30,7 +32,30 @@ Koyu tema (Grafit):
 
 - `Başlat.cmd` dosyasını çift tıkla. Site `http://127.0.0.1:8200/` adresinde açılır.
 - Ya da: `npm install`, sonra `npm run dev`.
-- Port 8200 dolu olursa site açılmaz (`strictPort`). Bu makinede 8000, 1984, 8554, 8555 canlı IyexVMS'e ayrılmıştır; bunları kullanma.
+- Port 8200 dolu olursa site açılmaz (`strictPort`).
+- Simülasyon derleyicileri için bir kez: `powershell -ExecutionPolicy Bypass -File scripts\araclari-kur.ps1` (~460 MB).
+
+## Canlı demo ve yerel kurulum
+
+| | Canlı demo (GitHub Pages) | Yerel kurulum |
+|---|---|---|
+| Hazır projeler, şema, simülasyon | Var (kod önceden derlenmiş) | Var |
+| Yapay zekâya anlat | Var; şema ve kod üretilir | Var; kod ayrıca derlenip denetlenir |
+| Değiştirilen ya da yeni kodu çalıştırma | Yok | Var |
+| Fiyat karşılaştırma, `HTTPClient` ile internet | Yok | Var |
+
+Canlı demo `main` dalına her push'ta `.github/workflows/yayin.yml` ile yayınlanır.
+
+## Yapay zekâ ile proje kurma
+
+1. Üst menüde **Yapay zekâ** sayfasını aç. Claude (Anthropic), Gemini (Google) ya da GPT (OpenAI) API anahtarını yapıştır. "Anahtarı dene" kullanılabilir modelleri listeler.
+2. Ana sayfada **Yapay zekâya anlat**'a bas, fikrini yaz: "Toprak kuruyunca pompa 5 saniye çalışsın."
+3. Yapay zekâ parçaları seçer, kabloları gerçek pin adlarıyla bağlar, kodu, montaj ve test listesini, canlı demoyu yazar.
+4. Site sonucu denetler: bilinmeyen parça ya da pin, kısa devre, 5 V → 3,3 V, üst üste binen parça. Yerelde kodu da derler. Sorun varsa yapay zekâya geri gönderir (en çok 2 tur).
+5. Proje "Projelerim" altına kaydedilir ve açılır. Fikir adımındaki "Yapay zekâyla değiştir" ile değişiklik istenir.
+
+- Anahtar yalnız tarayıcıda saklanır (`localStorage: ky.yapay`). İstek doğrudan seçilen servise gider; depoya ya da başka sunucuya gitmez.
+- Yapay zekânın kuralları: `src/yapay/kurallar.md`. Ona ek olarak `docs/parca-rehberi.md` gönderilir.
 
 ## Neler var?
 
@@ -61,11 +86,13 @@ Düzenlemeler tarayıcıda (localStorage) saklanır. Kalıcı yedek için Test a
 
 ## Simülasyon ve fiyat altyapısı
 
-- `araclar/` (git dışı, ~460 MB): arduino-cli 1.6.0, `arduino:avr` 1.8.8 çekirdeği, Servo kütüphanesi. Yeniden kurmak için:
+- `araclar/` (git dışı, ~460 MB): arduino-cli 1.6.0, `arduino:avr` çekirdeği, kütüphaneler, Zig 0.17.1. `scripts/araclari-kur.ps1` hepsini kurar. Elle kurmak için:
   1. arduino-cli 1.6.0 Windows zip'ini `github.com/arduino/arduino-cli/releases` adresinden indir, `araclar/arduino-cli/` içine aç.
   2. `ARDUINO_DIRECTORIES_DATA`, `_DOWNLOADS`, `_USER` değişkenlerini `araclar/arduino15`, `araclar/arduino15/staging`, `araclar/sketchbook` yap.
-  3. `arduino-cli core install arduino:avr` ve `arduino-cli lib install Servo Stepper LiquidCrystal Keypad "Adafruit NeoPixel" IRremote RTClib "HX711 Arduino Library" "DHT sensor library" "Adafruit SSD1306" "Adafruit MPU6050"` çalıştır (Adafruit kütüphaneleri BusIO ve Unified Sensor'ı da kurar).
-- `sunucu/derle.js`: `POST /__derle` kodu yerelde derler, `.hex` döner. Yalnız Uno ve Nano.
+  3. `arduino-cli core install arduino:avr` ve `arduino-cli lib install Servo Stepper LiquidCrystal "LiquidCrystal I2C" Keypad "Adafruit NeoPixel" IRremote RTClib "HX711 Arduino Library" "DHT sensor library" "Adafruit SSD1306" "Adafruit MPU6050"` çalıştır (Adafruit kütüphaneleri BusIO ve Unified Sensor'ı da kurar).
+- `sunucu/derle.js`: `POST /__derle` kodu yerelde derler; Uno ve Nano için `.hex`, ESP32 için `.wasm` döner.
+- `src/derleme.js`: sitenin tek derleme girişi. Yerelde `/__derle`'ye, canlı demoda `public/derlenmis/` içindeki önceden derlenmiş dosyaya gider.
+- `public/coi-sw.js`: canlı demoda ESP32 simülasyonu için gereken yalıtım başlıklarını (COOP/COEP) ekleyen işçi.
 - `src/simulasyon/`: avr8js (MIT) ile ATmega328P; parça davranışları `simulasyon.js` içinde.
 - LCD 16x2 ve tuş takımı: `src/simulasyon/lcd.js`. Uno'da E ucunun düşen kenarında RS ve D0–D7 okunur, HD44780 taklidine gider (4 ve 8 bit). Tuş takımında basılı tuş satır ve sütun pinini kısa devre eder; Keypad kütüphanesi hızlı taradığı için giriş, çıkış değiştiği anda güncellenir; basımlar kuyruğa girer, simülasyon zamanında en az 60 ms sürer.
 - I2C LCD (`wokwi-lcd1602`, `attrs.pins = "i2c"`, `LiquidCrystal_I2C`): PCF8574 arka kartı Wire üzerinden sürülür (`Pcf8574Lcd` içinde HD44780; `src/simulasyon/cihazlar.js`). Baytlar I2C yolundan gelir, En düşerken nibble yazılır; adres varsayılan 0x27 (`attrs.adres` ile değişir). ESP32'de baytlar işçiden ana sayfaya yönlendirilir.
@@ -79,7 +106,7 @@ Düzenlemeler tarayıcıda (localStorage) saklanır. Kalıcı yedek için Test a
 - Zig kurulumu: `ziglang.org/download` adresinden 0.17.1 Windows zip'ini indir, `araclar/zig/` içine aç.
 - ESP32 çalıştırıcısı `SharedArrayBuffer` kullanır; bu yüzden `vite.config.js` COOP/COEP başlıklarını gönderir.
 
-## Claude ile proje kurma
+## Claude Code ile proje kurma
 
 Claude Code'a fikrini "kendin-yap:" ile başlayarak yaz. `kendin-yap` skill'i (`~/.claude/skills/kendin-yap`) projeyi `projeler/<id>.json` olarak yazar ve denetler. Site bu klasörü kendiliğinden okur.
 
@@ -97,15 +124,23 @@ Bu klasörde açılan Claude oturumu ayrıca şu skill'leri kullanır:
 | `src/veri/katalog.js` | Parça adları, besleme aralıkları, kart bilgisi |
 | `src/veri/pinler.json` | Wokwi parçalarının pin konumları (üretilmiş) |
 | `src/denetim.js` | Bağlantı denetimi (site ve betik ortak kullanır) |
+| `src/yapay/` | Yapay zekâ servisleri, kurallar, proje kurucu |
+| `public/derlenmis/` | Canlı demo için önceden derlenmiş kodlar (üretilmiş) |
 | `docs/parca-rehberi.md` | Claude için parça ve pin rehberi (üretilmiş) |
 
 ## Komutlar
 
 ```powershell
-node scripts/denetle.mjs projeler/ornek.json
+node scripts/denetle.mjs projeler/kapi-alarmi.json
 ```
 
-Projeyi denetler. Hata varsa çıkış kodu 1 olur.
+Projeyi denetler. Hata varsa çıkış kodu 1 olur. Bütün projeler için: `npm run denetle:hepsi`.
+
+```powershell
+npm run onderle
+```
+
+Hazır projeleri canlı demo için önceden derler (`public/derlenmis/`). Bir hazır projenin kodu değişince çalıştır ve çıktıyı commit et; CI eksik çıktıyı yakalar.
 
 ```powershell
 node scripts/parca-rehberi.mjs
@@ -117,5 +152,8 @@ Wokwi Elements sürümü değişince pin verisini yenile: siteyi başlat, `http:
 
 ## Lisanslar
 
+- Bu proje: [MIT](LICENSE).
 - Parça görünümleri: [Wokwi Elements](https://github.com/wokwi/wokwi-elements), MIT.
+- Simülasyon çekirdeği: [avr8js](https://github.com/wokwi/avr8js), MIT. Kod düzenleyici: CodeMirror 6, MIT.
+- `.claude/skills/electronics` ve `.claude/skills/esp32-development`: magnus919/agent-skills, MIT.
 - Bu proje kendi kodunu içerir; başka sitelerin kodu ya da görseli kopyalanmamıştır.
