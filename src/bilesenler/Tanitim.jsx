@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import Sema from './Sema.jsx';
 import { simulasyonBaslat, simulasyonHazirlik } from '../simulasyon/simulasyon.js';
 import { asilProje, ozellikEtiketleri } from '../proje.js';
+import { kodDerle } from '../derleme.js';
 
 // Projenin vitrini: ne işe yarar, nasıl çalışır, bitince nasıl görünür ve kendi kendine oynayan canlı demo.
 // Demo adımları proje dosyasındaki tanitim.demo listesinden gelir:
@@ -82,15 +83,9 @@ export function CanliDemo({ proje, otomatik = false }) {
     setDurum('yukleniyor');
     setHata('');
     setSonSatir('');
-    let sonuc;
-    try {
-      const y = await fetch('/__derle', { method: 'POST', body: JSON.stringify({ kart: hazirlik.kart.type, kod: proje.kod?.icerik || '' }) });
-      sonuc = await y.json();
-    } catch {
-      sonuc = { tamam: false, cikti: 'Derleme sunucusuna ulaşılamadı.' };
-    }
+    const sonuc = await kodDerle(hazirlik.kart.type, proje.kod?.icerik || '');
     if (!sonuc.tamam) {
-      setHata('Kod derlenemedi; ayrıntı için Bağlantılar adımındaki simülasyonu aç.');
+      setHata(sonuc.yerelGerekli ? sonuc.cikti : 'Kod derlenemedi; ayrıntı için Bağlantılar adımındaki simülasyonu aç.');
       setDurum('hata');
       return;
     }
