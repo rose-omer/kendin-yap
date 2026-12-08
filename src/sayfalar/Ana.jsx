@@ -1,13 +1,16 @@
-import { useId, useMemo, useState } from 'react';
+import { lazy, Suspense, useId, useMemo, useState } from 'react';
 import { benimProjelerim, hazirProjeler, ozellikEtiketleri, projeSil, yeniProje } from '../proje.js';
 import { KARTLAR, parcaAdi } from '../veri/katalog.js';
-import { KopyalaDugme } from '../bilesenler/Ortak.jsx';
-import { ADIMLAR } from './Proje.jsx';
+import { ADIMLAR } from '../adimlar.js';
 import { SIM_KARTLARI } from '../simulasyon/simulasyon.js';
 import Sema from '../bilesenler/Sema.jsx';
 import { CanliDemo } from '../bilesenler/Tanitim.jsx';
+import { YEREL_SUNUCU } from '../derleme.js';
 
-const KAYNAK_ADI = { claude: 'Claude yazdı', kopya: 'Hazır projeden', yerel: 'Senin', sablon: 'Hazır' };
+// Yapay zekâ kutusu servis istemcilerini taşır; yalnız açılınca insin.
+const AnlatKutusu = lazy(() => import('../bilesenler/AnlatKutusu.jsx'));
+
+const KAYNAK_ADI = { claude: 'Claude yazdı', yapay: 'Yapay zekâ yazdı', kopya: 'Hazır projeden', yerel: 'Senin', sablon: 'Hazır' };
 
 function ProjeKarti({ proje, onSil }) {
   const kart = proje.parts.find((p) => KARTLAR[p.type]);
@@ -56,11 +59,10 @@ function ProjeKarti({ proje, onSil }) {
 export default function Ana() {
   const [benim, setBenim] = useState(benimProjelerim);
   const [yeniAcik, setYeniAcik] = useState(false);
-  const [claudeAcik, setClaudeAcik] = useState(false);
+  const [anlatAcik, setAnlatAcik] = useState(false);
   const [ad, setAd] = useState('');
   const adId = useId();
   const hazir = hazirProjeler();
-  const ornek = 'kendin-yap: Saksıdaki toprak kuruyunca su pompası 5 saniye çalışsın. ESP32 kullan.';
 
   function olustur(e) {
     e.preventDefault();
@@ -102,13 +104,13 @@ export default function Ana() {
     <div className="sayfa genis">
       <section className="kahraman belir">
         <div className="kahraman-metin">
-          <p className="ust-baslik">ESP32 ve Arduino · ücretsiz · bu bilgisayarda</p>
+          <p className="ust-baslik">ESP32 ve Arduino · ücretsiz · {YEREL_SUNUCU ? 'bu bilgisayarda' : 'tarayıcıda'}</p>
           <h1>Fikrinden çalışan devreye, adım adım.</h1>
           <p className="buyuk-yazi">Parçaları seç, kabloları gerçek pinlere tak, kodu simülasyonda dene, sonra gerçek karta yükle.</p>
           <div className="kahraman-dugmeler">
             <a className="dugme buyuk" href="#hazir" onClick={(e) => { e.preventDefault(); document.getElementById('hazir')?.scrollIntoView({ behavior: 'smooth' }); }}>Hazır projeyle başla</a>
-            <button type="button" className="dugme ikincil buyuk" aria-expanded={yeniAcik} onClick={() => { setYeniAcik((a) => !a); setClaudeAcik(false); }}>Boş proje aç</button>
-            <button type="button" className="dugme ikincil buyuk" aria-expanded={claudeAcik} onClick={() => { setClaudeAcik((a) => !a); setYeniAcik(false); }}>Claude'a anlat</button>
+            <button type="button" className="dugme ikincil buyuk" aria-expanded={yeniAcik} onClick={() => { setYeniAcik((a) => !a); setAnlatAcik(false); }}>Boş proje aç</button>
+            <button type="button" className="dugme ikincil buyuk" aria-expanded={anlatAcik} onClick={() => { setAnlatAcik((a) => !a); setYeniAcik(false); }}>Yapay zekâya anlat</button>
           </div>
           {yeniAcik && (
             <form className="kutu belir" onSubmit={olustur}>
@@ -119,19 +121,10 @@ export default function Ana() {
               </div>
             </form>
           )}
-          {claudeAcik && (
-            <div className="kutu belir">
-              <h3>Claude ile proje kur</h3>
-              <ol>
-                <li>Claude Code'u aç.</li>
-                <li>Fikrini "kendin-yap:" ile başlayarak yaz. Örnek:
-                  <pre className="kod-kutu">{ornek}</pre>
-                  <KopyalaDugme metin={ornek} etiket="Örneği kopyala" />
-                </li>
-                <li>Claude parçaları seçer, kabloları planlar, kodu yazar ve denetler.</li>
-                <li>Proje bu sayfada "Projelerim" altında belirir. Sayfayı yenile.</li>
-              </ol>
-            </div>
+          {anlatAcik && (
+            <Suspense fallback={<p className="kutu soluk-yazi" role="status">Yükleniyor…</p>}>
+              <div className="belir"><AnlatKutusu /></div>
+            </Suspense>
           )}
         </div>
         {demoProje && (

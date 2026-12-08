@@ -88,7 +88,8 @@ function calistir(komut, argumanlar, ortam) {
   });
 }
 
-export function derlemeUcu(kok) {
+// derle(kart, kod) döndürür. Hem geliştirme sunucusu hem scripts/onderle.mjs kullanır.
+export function derleyici(kok) {
   const araclar = join(kok, 'araclar');
   const cli = join(araclar, 'arduino-cli', 'arduino-cli.exe');
   const ortam = {
@@ -96,7 +97,6 @@ export function derlemeUcu(kok) {
     ARDUINO_DIRECTORIES_DOWNLOADS: join(araclar, 'arduino15', 'staging'),
     ARDUINO_DIRECTORIES_USER: join(araclar, 'sketchbook'),
   };
-  let sira = Promise.resolve();
 
   const zig = join(araclar, 'zig', 'zig.exe');
   const hal = join(kok, 'esp32-hal');
@@ -144,6 +144,13 @@ export function derlemeUcu(kok) {
     }
     return { tamam: true, hex: await readFile(hexYolu, 'utf8'), cikti: cikti.trim() };
   }
+
+  return derle;
+}
+
+export function derlemeUcu(kok) {
+  const derle = derleyici(kok);
+  let sira = Promise.resolve();
 
   return {
     name: 'derleme-ucu',

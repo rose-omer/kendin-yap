@@ -3,9 +3,10 @@ import { simulasyonBaslat, simulasyonHazirlik, simulasyonKontrolleri } from '../
 import AgPaneli from './AgPaneli.jsx';
 import KablosuzPaneli, { agBirlestir } from './KablosuzPaneli.jsx';
 import { bildir } from './Bildirim.jsx';
+import { kodDerle, YEREL_SUNUCU } from '../derleme.js';
 
 const DURUM_YAZI = {
-  hazir: 'Hazır. Kod bu bilgisayarda derlenir ve tarayıcıda çalışır.',
+  hazir: YEREL_SUNUCU ? 'Hazır. Kod bu bilgisayarda derlenir ve tarayıcıda çalışır.' : 'Hazır. Kod tarayıcıda çalışır.',
   derleniyor: 'Kod derleniyor… İlk derleme 10–30 saniye sürebilir.',
   calisiyor: 'Çalışıyor. Butona bas, düğmeyi çevir, kaydırıcıyı oynat.',
   hata: 'Kod derlenemedi. Ayrıntı Simülasyon sekmesinde.',
@@ -38,13 +39,7 @@ export function useSimulasyon(proje, semaRef) {
     setCikti('');
     setSeri('');
     setAg({});
-    let sonuc;
-    try {
-      const yanit = await fetch('/__derle', { method: 'POST', body: JSON.stringify({ kart: hazirlik.kart.type, kod: proje.kod?.icerik || '' }) });
-      sonuc = await yanit.json();
-    } catch {
-      sonuc = { tamam: false, cikti: 'Derleme sunucusuna ulaşılamadı. Siteyi Başlat.cmd ile açtığından emin ol.' };
-    }
+    const sonuc = await kodDerle(hazirlik.kart.type, proje.kod?.icerik || '');
     if (!sonuc.tamam) {
       setCikti(sonuc.cikti);
       setDurum('hata');

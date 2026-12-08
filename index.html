@@ -10,6 +10,17 @@
       try {
         var t = localStorage.getItem('ky.tema'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
       } catch (e) {}
+      // Canlı demo (GitHub Pages): ESP32 simülasyonu için yalıtım işçisini kur, bir kez yenile.
+      // Geliştirme sunucusu yalıtım başlıklarını kendisi gönderir; orada bu blok çalışmaz.
+      if (!window.crossOriginIsolated && window.isSecureContext && 'serviceWorker' in navigator) {
+        navigator.serviceWorker.register('coi-sw.js').then(function () { return navigator.serviceWorker.ready; }).then(function () {
+          var anahtar = 'ky.coi-yenile';
+          if (!navigator.serviceWorker.controller && !sessionStorage.getItem(anahtar)) {
+            sessionStorage.setItem(anahtar, '1');
+            location.reload();
+          }
+        }).catch(function () {});
+      }
     </script>
   </head>
   <body>

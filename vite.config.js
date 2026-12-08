@@ -27,8 +27,9 @@ function pinDokumu() {
   };
 }
 
-// Port 8200: bu makinede 8000, 1984, 8554, 8555 canlı IyexVMS'e ayrılmış.
+// base './': yayındaki site alt yolda da (ör. kullanici.github.io/kendin-yap/) çalışsın.
 export default defineConfig({
+  base: './',
   plugins: [react(), pinDokumu(), derlemeUcu(fileURLToPath(new URL('.', import.meta.url))), fiyatUcu(), vekilUcu()],
   server: {
     host: '127.0.0.1',

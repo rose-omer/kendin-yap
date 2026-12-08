@@ -1,11 +1,15 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { flushSync } from 'react-dom';
 import Ana from './sayfalar/Ana.jsx';
-import Proje, { ADIMLAR } from './sayfalar/Proje.jsx';
-import Kutuphane from './sayfalar/Kutuphane.jsx';
-import Yardim from './sayfalar/Yardim.jsx';
+import { ADIMLAR } from './adimlar.js';
 import Logo from './bilesenler/Logo.jsx';
 import { BildirimAlani } from './bilesenler/Bildirim.jsx';
+
+// Ana sayfa dışındaki sayfalar ilk açılışta inmesin: kod düzenleyici ve parça sayfası ayrı dosyada.
+const Proje = lazy(() => import('./sayfalar/Proje.jsx'));
+const Kutuphane = lazy(() => import('./sayfalar/Kutuphane.jsx'));
+const Yardim = lazy(() => import('./sayfalar/Yardim.jsx'));
+const YapayZeka = lazy(() => import('./sayfalar/YapayZeka.jsx'));
 
 const TEMALAR = [
   { deger: 'sistem', ad: 'Sistem teması', simge: '◐' },
@@ -83,6 +87,7 @@ function useAdres() {
 const MENU = [
   { yol: '/', ad: 'Projeler', simge: 'M4 5h7v6H4zM13 5h7v6h-7zM4 13h7v6H4zM13 13h7v6h-7z' },
   { yol: '/parcalar', ad: 'Parçalar', simge: 'M8 3v4M16 3v4M8 17v4M16 17v4M3 8h4M3 16h4M17 8h4M17 16h4M7 7h10v10H7z' },
+  { yol: '/yapay-zeka', ad: 'Yapay zekâ', simge: 'M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8zM19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z' },
   { yol: '/yardim', ad: 'Yardım', simge: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5V14M12 17h.01' },
 ];
 
@@ -106,9 +111,10 @@ export default function App() {
   if (bolum === 'proje' && id) sayfa = <Proje key={id} id={decodeURIComponent(id)} adim={adim} />;
   else if (bolum === 'parcalar') sayfa = <Kutuphane />;
   else if (bolum === 'yardim') sayfa = <Yardim />;
+  else if (bolum === 'yapay-zeka') sayfa = <YapayZeka />;
   else sayfa = <Ana />;
 
-  const etkin = ['parcalar', 'yardim'].includes(bolum) ? `/${bolum}` : '/';
+  const etkin = ['parcalar', 'yardim', 'yapay-zeka'].includes(bolum) ? `/${bolum}` : '/';
   const menu = (sinif) => (
     <ul className={sinif}>
       {MENU.map((m) => (
@@ -133,7 +139,9 @@ export default function App() {
         <nav aria-label="Ana menü" className="ust-menu">{menu('')}</nav>
         <TemaDugmesi />
       </header>
-      <main id="icerik" tabIndex={-1}>{sayfa}</main>
+      <main id="icerik" tabIndex={-1}>
+        <Suspense fallback={<p className="sayfa soluk-yazi" role="status">Yükleniyor…</p>}>{sayfa}</Suspense>
+      </main>
       <nav aria-label="Alt menü" className="alt-menu">{menu('')}</nav>
       <BildirimAlani />
     </>

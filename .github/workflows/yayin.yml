@@ -1,0 +1,51 @@
+# Her push ve PR'da: proje denetimi, ön derleme denetimi, build.
+# main dalında ayrıca canlı demoyu GitHub Pages'e yayınlar.
+name: Denetim ve yayın
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  denetim:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Proje denetimi
+        run: npm run denetle:hepsi
+      - name: Önceden derlenmiş çıktılar tam mı
+        run: node scripts/onderle.mjs --denetle
+      - name: Build
+        run: npm run build
+      - if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  yayin:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: denetim
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.dagit.outputs.page_url }}
+    steps:
+      - id: dagit
+        uses: actions/deploy-pages@v4

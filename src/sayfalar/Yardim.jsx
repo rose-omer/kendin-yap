@@ -29,8 +29,14 @@ export default function Yardim() {
       </section>
 
       <section>
-        <h2>Claude ile proje kurmak</h2>
-        <p>Claude Code'a fikrini "kendin-yap:" ile başlayarak yaz. Claude parçaları seçer, kabloları planlar, kodu yazar ve denetimden geçirir. Proje dosyası bu sitenin <code>projeler</code> klasörüne yazılır; sayfayı yenileyince "Projelerim" altında görünür.</p>
+        <h2>Yapay zekâyla proje kurmak</h2>
+        <ol className="numarali">
+          <li><a href="#/yapay-zeka">Yapay zekâ</a> sayfasında Claude, Gemini ya da GPT anahtarını yapıştır. Anahtar yalnız bu tarayıcıda kalır.</li>
+          <li>Ana sayfada "Yapay zekâya anlat"a bas ve fikrini yaz.</li>
+          <li>Yapay zekâ parçaları seçer, kabloları bağlar, kodu ve testleri yazar. Site sonucu denetler, sorun varsa düzelttirir.</li>
+          <li>Proje "Projelerim" altında açılır. Fikir adımındaki "Yapay zekâyla değiştir" ile değişiklik iste.</li>
+        </ol>
+        <p>Claude Code kullanıyorsan fikrini "kendin-yap:" ile başlayarak yaz; proje <code>projeler</code> klasörüne yazılır.</p>
       </section>
 
       <section>
