@@ -40,7 +40,7 @@ export function benimProjelerim() {
   for (const p of claudeProjeleri) liste.set(p.id, { ...p, kaynak: 'claude' });
   for (const p of Object.values(yerel)) {
     const onceki = liste.get(p.id) || sablonlar.find((s) => s.id === p.id);
-    liste.set(p.id, { ...p, kaynak: onceki ? 'kopya' : 'yerel' });
+    liste.set(p.id, { ...p, kaynak: onceki ? 'kopya' : p.yapay ? 'yapay' : 'yerel' });
   }
   return [...liste.values()].sort((a, b) => (b.guncelleme || '').localeCompare(a.guncelleme || ''));
 }
@@ -72,14 +72,19 @@ export function projeSil(id) {
   yerelYaz(yerel);
 }
 
-export function yeniProje(baslik) {
+// Başlıktan benzersiz proje kimliği: "Kapı alarmı" → "kapi-alarmi-m1x2y3".
+export function kimlikUret(baslik) {
   const kok = (baslik || 'proje')
     .toLocaleLowerCase('tr')
     .replace(/ç/g, 'c').replace(/ğ/g, 'g').replace(/ı/g, 'i').replace(/ö/g, 'o').replace(/ş/g, 's').replace(/ü/g, 'u')
     .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'proje';
+  return `${kok}-${Date.now().toString(36)}`;
+}
+
+export function yeniProje(baslik) {
   const proje = {
     surum: 1,
-    id: `${kok}-${Date.now().toString(36)}`,
+    id: kimlikUret(baslik),
     baslik: baslik || 'Yeni proje',
     ozet: '',
     zorluk: 'Kolay',

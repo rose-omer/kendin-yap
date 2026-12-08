@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useId, useRef, useState } from 'react';
 import { pinVeri, projeGetir, projeKaydet, projeSil, yerelKopyaVar, asilProje, parcaListesi, pinTanimlari, SATICILAR, fiyatGetir, tl, ozellikEtiketleri, wokwiDiagram, wokwiYeniAdres, dosyaIndir } from '../proje.js';
 import { denetle, ucCoz } from '../denetim.js';
 import { KARTLAR, PARCALAR, parcaAdi, parcaBilgi, parcaOlcu } from '../veri/katalog.js';
@@ -10,15 +10,10 @@ import { bildir } from '../bilesenler/Bildirim.jsx';
 import IlkRehber from '../bilesenler/IlkRehber.jsx';
 import KodDuzenleyici, { hatalariAyikla } from '../bilesenler/KodDuzenleyici.jsx';
 import { simulasyonHazirlik } from '../simulasyon/simulasyon.js';
+import { kodDerle, YEREL_SUNUCU } from '../derleme.js';
+import { ADIMLAR } from '../adimlar.js';
 
-export const ADIMLAR = [
-  { id: 'fikir', ad: 'Fikir', kisa: 'Ne yapacağız?', ne: 'Projenin ne işe yaradığını oku, canlı demoyu oynat. Bitince nasıl görüneceğini gör.' },
-  { id: 'parcalar', ad: 'Parçalar', kisa: 'Ne alacağız?', ne: 'Alınacak parçaları gör. Eksik parça varsa ekle.' },
-  { id: 'baglanti', ad: 'Bağlantılar', kisa: 'Kablolar nereye?', ne: 'Kabloları sırayla tak. Her adımda hangi pinin nereye gittiği yanar.' },
-  { id: 'kontrol', ad: 'Kontrol', kisa: 'Hata var mı?', ne: 'Kartı USB\'ye takmadan önce bağlantı hatalarını gör.' },
-  { id: 'kod', ad: 'Kod', kisa: 'Karta ne yükleyeceğiz?', ne: 'Kodu kopyala, karta yükle. Önce Bağlantılar adımında ▶ ile simülasyonda dene.' },
-  { id: 'test', ad: 'Test', kisa: 'Çalışıyor mu?', ne: 'Montaj ve test listesini tek tek işaretle.' },
-];
+const AnlatKutusu = lazy(() => import('../bilesenler/AnlatKutusu.jsx'));
 
 function parcaAdiId(proje, uc) {
   const { id, pin } = ucCoz(uc);
@@ -34,6 +29,18 @@ function Fikir({ proje, guncelle }) {
   return (
     <>
     <Tanitim proje={proje} />
+    {proje.notlar?.length > 0 && (
+      <div className="kutu uyari">
+        <strong>Yapay zekânın notları</strong>
+        <ul>{proje.notlar.map((n, i) => <li key={i}>{n}</li>)}</ul>
+      </div>
+    )}
+    <details className="duzenle-kutusu">
+      <summary>Yapay zekâyla değiştir</summary>
+      <Suspense fallback={<p className="soluk-yazi" role="status">Yükleniyor…</p>}>
+        <AnlatKutusu mevcut={proje} onBitti={guncelle} />
+      </Suspense>
+    </details>
     <details className="duzenle-kutusu" open={!proje.parts.length}>
       <summary>Projeyi düzenle: ad, açıklama, gereksinimler</summary>
     <div className="adim-icerik dar">
@@ -125,7 +132,7 @@ function Parcalar({ proje, guncelle }) {
       <div className="satir arasi">
         <h3>Alışveriş listesi</h3>
         <div className="satir">
-          {liste.length > 0 && (
+          {liste.length > 0 && YEREL_SUNUCU && (
             <button type="button" className="dugme" onClick={fiyatlariGetir} disabled={fiyatDurum.calisiyor}>
               {fiyatDurum.calisiyor ? `Fiyatlar alınıyor… ${fiyatDurum.bitti}/${liste.length}` : 'Fiyatları karşılaştır'}
             </button>
@@ -133,7 +140,11 @@ function Parcalar({ proje, guncelle }) {
           <button type="button" className="dugme ikincil" onClick={() => setSecici(true)}>+ Parça ekle</button>
         </div>
       </div>
-      <p className="soluk-yazi">"Fiyatları karşılaştır" Robotistan, Direnc.net ve Motorobit'te arar; stokta olan en ucuz uygun ürünü bulur.</p>
+      <p className="soluk-yazi">
+        {YEREL_SUNUCU
+          ? '"Fiyatları karşılaştır" Robotistan, Direnc.net ve Motorobit\'te arar; stokta olan en ucuz uygun ürünü bulur.'
+          : 'Fiyat karşılaştırma yalnız bilgisayarına kurduğun sitede çalışır. Aşağıdaki mağaza bağlantılarıyla elle arayabilirsin.'}
+      </p>
       {!liste.length && <p className="kutu">Henüz parça yok. "+ Parça ekle" ile kart ve sensör seç.</p>}
       {liste.length > 0 && (
         <div className="tablo-kap">
@@ -561,8 +572,7 @@ function Kod({ proje, guncelle }) {
   async function derle() {
     setDerleme({ durum: 'derleniyor', hatalar: [], cikti: '' });
     try {
-      const y = await fetch('/__derle', { method: 'POST', body: JSON.stringify({ kart: kart?.type, kod: kod.icerik }) });
-      const sonuc = await y.json();
+      const sonuc = await kodDerle(kart?.type, kod.icerik);
       const hatalar = hatalariAyikla(sonuc.cikti);
       setDerleme({ durum: sonuc.tamam ? 'tamam' : 'hata', hatalar, cikti: sonuc.cikti });
       bildir(sonuc.tamam ? 'Kod derlendi' : `${hatalar.filter((h) => h.seviye === 'hata').length || 1} derleme hatası`, sonuc.tamam ? 'bilgi' : 'hata');

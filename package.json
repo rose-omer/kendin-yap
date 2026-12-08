@@ -6,9 +6,12 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "denetle": "node scripts/denetle.mjs"
+    "denetle": "node scripts/denetle.mjs",
+    "onderle": "node scripts/onderle.mjs",
+    "denetle:hepsi": "node scripts/denetle.mjs --hepsi"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.18.0",
     "@codemirror/lang-cpp": "^6.0.3",
     "@codemirror/lint": "^6.9.8",
     "@codemirror/state": "^6.7.6",
