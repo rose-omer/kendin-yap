@@ -1,11 +1,13 @@
 // Proje dosyasını sitenin denetim kurallarıyla denetler.
-// Kullanım: node scripts/denetle.mjs projeler/ornek.json [başka.json ...]
+// Kullanım: node scripts/denetle.mjs projeler/kapi-alarmi.json [başka.json ...]
+//           node scripts/denetle.mjs --hepsi   (bütün hazır projeler ve projeler/ klasörü)
 // Çıkış kodu: hata varsa 1, yoksa 0.
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { denetle } from '../src/denetim.js';
 
 const pinVeri = JSON.parse(readFileSync(new URL('../src/veri/pinler.json', import.meta.url), 'utf8'));
-const dosyalar = process.argv.slice(2);
+const hepsi = () => ['src/sablonlar', 'projeler'].flatMap((k) => readdirSync(new URL(`../${k}`, import.meta.url)).filter((d) => d.endsWith('.json')).map((d) => `${k}/${d}`));
+const dosyalar = process.argv.includes('--hepsi') ? hepsi() : process.argv.slice(2);
 if (!dosyalar.length) {
   console.error('Kullanım: node scripts/denetle.mjs <proje.json> [...]');
   process.exit(2);
