@@ -21,8 +21,8 @@ export const SAGLAYICILAR = {
     anahtarOrnek: 'AQ.… ya da AIza…',
     anahtarAdimlari: ["Google AI Studio'yu aç, Google hesabınla giriş yap.","Create API key (API anahtarı oluştur) düğmesine bas.","AQ. ya da AIza ile başlayan anahtarı kopyala ve buraya yapıştır."],
     anahtarNotu: "Ücretsiz katmanı var; ödeme bilgisi gerekmez. En kolay seçenek bu.",
-    varsayilanModel: 'gemini-2.5-pro',
-    oneriler: ['gemini-2.5-pro', 'gemini-2.5-flash'],
+    varsayilanModel: 'gemini-flash-latest',
+    oneriler: ['gemini-flash-latest', 'gemini-pro-latest', 'gemini-flash-lite-latest'],
   },
   openai: {
     ad: 'GPT',
