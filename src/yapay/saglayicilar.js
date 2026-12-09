@@ -17,9 +17,9 @@ export const SAGLAYICILAR = {
   gemini: {
     ad: 'Gemini',
     sirket: 'Google',
-    anahtarAdresi: 'https://aistudio.google.com/apikey',
-    anahtarOrnek: 'AIza…',
-    anahtarAdimlari: ["Google AI Studio'yu aç, Google hesabınla giriş yap.","Create API key (API anahtarı oluştur) düğmesine bas.","AIza ile başlayan anahtarı kopyala ve buraya yapıştır."],
+    anahtarAdresi: 'https://aistudio.google.com/api-keys',
+    anahtarOrnek: 'AQ.… ya da AIza…',
+    anahtarAdimlari: ["Google AI Studio'yu aç, Google hesabınla giriş yap.","Create API key (API anahtarı oluştur) düğmesine bas.","AQ. ya da AIza ile başlayan anahtarı kopyala ve buraya yapıştır."],
     anahtarNotu: "Ücretsiz katmanı var; ödeme bilgisi gerekmez. En kolay seçenek bu.",
     varsayilanModel: 'gemini-2.5-pro',
     oneriler: ['gemini-2.5-pro', 'gemini-2.5-flash'],
