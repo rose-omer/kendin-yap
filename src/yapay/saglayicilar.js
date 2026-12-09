@@ -21,8 +21,9 @@ export const SAGLAYICILAR = {
     anahtarOrnek: 'AQ.… ya da AIza…',
     anahtarAdimlari: ["Google AI Studio'yu aç, Google hesabınla giriş yap.","Create API key (API anahtarı oluştur) düğmesine bas.","AQ. ya da AIza ile başlayan anahtarı kopyala ve buraya yapıştır."],
     anahtarNotu: "Ücretsiz katmanı var; ödeme bilgisi gerekmez. En kolay seçenek bu.",
-    varsayilanModel: 'gemini-flash-latest',
-    oneriler: ['gemini-flash-latest', 'gemini-pro-latest', 'gemini-flash-lite-latest'],
+    // Lite bir turu ~6 sn'de bitirir; flash sık sık "çok yoğun" (503) döner.
+    varsayilanModel: 'gemini-flash-lite-latest',
+    oneriler: ['gemini-flash-lite-latest', 'gemini-flash-latest', 'gemini-pro-latest'],
   },
   openai: {
     ad: 'GPT',
@@ -69,7 +70,12 @@ export function hazirSaglayicilar(ayar = ayarOku()) {
 }
 
 // ---------- Hata ----------
-export class YapayHata extends Error {}
+export class YapayHata extends Error {
+  constructor(mesaj, durum) {
+    super(mesaj);
+    this.durum = durum;
+  }
+}
 
 function durumHatasi(ad, durum, ayrinti) {
   // Gemini geçersiz anahtarda 400 döner.
@@ -77,6 +83,7 @@ function durumHatasi(ad, durum, ayrinti) {
   if (durum === 400 && !anahtarSorunu) return new YapayHata(`${ad} isteği kabul etmedi: ${String(ayrinti || 'geçersiz istek').replace(/\.$/, '')}. Model adını kontrol et.`);
   if (durum === 401 || durum === 403 || anahtarSorunu) return new YapayHata(`${ad} anahtarı geçersiz ya da yetkisiz. Yapay zekâ ayarlarından anahtarı kontrol et.`);
   if (durum === 404) return new YapayHata(`${ad} bu modeli bulamadı. Ayarlardan başka model seç.`);
+  if (durum === 503) return new YapayHata(`${ad} şu an çok yoğun. Biraz sonra yeniden dene ya da başka model seç.`, 503);
   if (durum === 429) return new YapayHata(`${ad} kotası doldu ya da çok hızlı istek gitti. Biraz bekle ya da başka servis seç.`);
   return new YapayHata(`${ad} hata verdi (HTTP ${durum})${ayrinti ? `: ${ayrinti}` : ''}.`);
 }
@@ -151,7 +158,19 @@ async function claudeModelleri(anahtar) {
 // ---------- Gemini ----------
 const GEMINI = 'https://generativelanguage.googleapis.com/v1beta';
 
-async function geminiSor({ anahtar, model, sistem, mesajlar, sinyal }) {
+// Seçilen model çok yoğunsa (503) istek bir kez hızlı lite modelle yinelenir.
+const GEMINI_YEDEK = 'gemini-flash-lite-latest';
+
+async function geminiSor(o) {
+  try {
+    return await geminiTekSor(o);
+  } catch (e) {
+    if (e?.durum !== 503 || o.model === GEMINI_YEDEK) throw e;
+    return geminiTekSor({ ...o, model: GEMINI_YEDEK });
+  }
+}
+
+async function geminiTekSor({ anahtar, model, sistem, mesajlar, sinyal }) {
   const veri = await jsonIstek('Gemini', `${GEMINI}/models/${encodeURIComponent(model)}:generateContent`, {
     method: 'POST',
     signal: sinyal,
