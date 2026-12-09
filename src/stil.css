@@ -682,6 +682,10 @@ h2 .sayi { font-size: var(--yazi-s); font-weight: 600; margin-left: var(--b1); }
 .saglayici-alanlar { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: var(--b4); }
 .saglayici-alanlar .soluk-yazi { margin: var(--b1) 0 0; font-size: var(--yazi-xs); }
 .saglayici-alanlar input { margin-bottom: 0; }
+.anahtar-tarifi { margin-top: var(--b1); font-size: var(--yazi-xs); }
+.anahtar-tarifi summary { cursor: pointer; color: var(--ana); }
+.anahtar-tarifi ol { margin: var(--b1) 0 0; padding-left: 1.2rem; }
+.anahtar-tarifi li + li { margin-top: 0.2rem; }
 .saglayici [role='status'].kutu { margin: var(--b3) 0 0; }
 .rozet.hata { background: var(--hata-zemin); color: var(--hata); }
 @media (max-width: 640px) { .saglayici-alanlar { grid-template-columns: 1fr; } }
