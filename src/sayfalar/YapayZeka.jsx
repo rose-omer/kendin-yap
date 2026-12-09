@@ -59,9 +59,16 @@ function SaglayiciSatiri({ id, ayar, secili, onDegis, onSec }) {
               {goster ? 'Gizle' : 'Göster'}
             </button>
           </div>
-          <p className="soluk-yazi">
-            Anahtarın yok mu? <a href={s.anahtarAdresi} target="_blank" rel="noreferrer">{s.sirket} sayfasından al</a>.
-          </p>
+          <details className="anahtar-tarifi">
+            <summary>Anahtarın yok mu? Nasıl alınır?</summary>
+            <ol>
+              <li>
+                <a href={s.anahtarAdresi} target="_blank" rel="noreferrer">{s.anahtarAdresi.replace(/^https:\/\//, '')}</a>: {s.anahtarAdimlari[0]}
+              </li>
+              {s.anahtarAdimlari.slice(1).map((a) => <li key={a}>{a}</li>)}
+            </ol>
+            <p className="soluk-yazi">{s.anahtarNotu}</p>
+          </details>
         </div>
         <div>
           <label htmlFor={`${kok}-model`}>Model</label>
